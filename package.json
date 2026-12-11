@@ -1,6 +1,6 @@
 {
   "name": "bloxcode",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "External code editor for Roblox Studio",
   "main": "app/main.js",
   "author": "Veitheim",

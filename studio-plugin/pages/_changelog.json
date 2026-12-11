@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-11",
+    "title": "A new look in red",
+    "intro": "Bloxcode has a new logo and a new default theme, Bloxcode Graphite: near black with red accents.",
+    "sections": [
+      [
+        "New",
+        [
+          "<b>New logo:</b> the Bloxcode block is now red, in the app, the taskbar, the installer and on the website.",
+          "<b>Bloxcode Graphite</b> is the new default theme: near black, red for the active tab and buttons, a thin white cursor, and a quiet status bar with a red dot while Studio is connected.",
+          "If you picked a theme yourself, Bloxcode keeps it. Bloxcode Night and all other themes are still under Settings → Appearance.",
+          "The Studio plugin has the new logo in the toolbar and uses the new red for Code Mode. It updates itself the next time you start Bloxcode.",
+          "The website has the new look too, and the home page now plays like a film."
+        ]
+      ]
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-11",
     "title": "Auto end and a faster Claude",

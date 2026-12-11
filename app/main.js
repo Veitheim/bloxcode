@@ -445,6 +445,11 @@ function pluginSourcePath() {
 }
 
 function installPlugin() {
+  // A dev copy (BLOXCODE_PORT) must not overwrite the plugin of the installed Bloxcode.
+  if (process.env.BLOXCODE_PORT) {
+    pluginInstallInfo = { installed: true, path: null, error: null, updated: false };
+    return pluginInstallInfo;
+  }
   try {
     const dir = robloxPluginsDir();
     const target = path.join(dir, 'BloxcodeBridge.lua');

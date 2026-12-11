@@ -699,3 +699,8 @@ body.theme-light #statusbar:not(.connected) .sb-item.clickable:hover { backgroun
 .tpl-card .creates { font: 11px/1.5 var(--mono); color: var(--fg-faint); }
 .tpl-card button { align-self: flex-start; margin-top: 4px; padding: 5px 14px; border-radius: 7px; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 .tpl-card button:disabled { opacity: .5; }
+
+/* Themes with a quiet status bar: stays dark, a dot in the accent color shows the Studio connection */
+body.subtle-status #statusbar.connected { background: var(--side); color: var(--fg-dim); border-top-color: var(--border); }
+body.subtle-status #statusbar.connected #sb-conn svg { color: var(--accent); }
+body.subtle-status #statusbar.connected .sb-item.clickable:hover { background: var(--hover); }

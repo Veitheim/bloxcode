@@ -39,7 +39,7 @@ position = "right"
 
 [footer]
 style = "dark"
-copyright = "Bloxcode 2.0 · Built with Moonwave · Hosted on Cloudflare Workers · Not affiliated with Roblox Corporation"
+copyright = "Bloxcode · Built with Moonwave · Hosted on Cloudflare Workers · Not affiliated with Roblox Corporation"
 
 [[footer.links]]
 title = "Docs"

@@ -7,6 +7,11 @@ const THEME_TOKENS = ['keyword', 'constant', 'builtin', 'global', 'type', 'funct
 // t: token colors. ui: app colors. base: Monaco base theme.
 const THEMES = [
   {
+    id: 'graphite', name: 'Bloxcode Graphite', type: 'dark', base: 'vs-dark', subtleStatus: true,
+    ui: { bg: '#101010', editor: '#151515', side: '#101010', border: '#232323', fg: '#c9c9c9', fgDim: '#8a8a8a', fgFaint: '#5c5c5c', fgStrong: '#ffffff', accent: '#e5484d', cursor: '#ffffff', hover: '#1c1c1c', select: '#2a1a1b', widget: '#1a1a1a', widgetBorder: '#2e2e2e', input: '#121212', inputBorder: '#2a2a2a', statusOn: '#e5484d', lineHighlight: '#ffffff08', lineNumber: '#4a4a4a', code: '#c3e88d', link: '#82aaff' },
+    t: { keyword: 'C792EA', constant: 'F78C6C', builtin: '89DDFF', global: 'FFCB6B', type: 'FFCB6B', function: '82AAFF', identifier: 'D4D4D4', string: 'C3E88D', escape: '89DDFF', interp: '89DDFF', number: 'F78C6C', comment: '5F6368', operator: '89DDFF' },
+  },
+  {
     id: 'bloxcode-night', name: 'Bloxcode Night', type: 'dark', base: 'vs-dark',
     ui: { bg: '#0d0f1a', editor: '#11131f', side: '#0b0d17', border: '#1d2133', fg: '#c8cfe3', fgDim: '#8b93ad', fgFaint: '#5b627c', fgStrong: '#f2f4fb', accent: '#7c6cff', hover: '#181c2c', select: '#222740', widget: '#151827', widgetBorder: '#2a2f47', input: '#0f1220', inputBorder: '#262b42', statusOn: '#5b4be0', lineHighlight: '#ffffff08', lineNumber: '#454c66', code: '#9ece6a', link: '#7dcfff' },
     t: { keyword: 'C4A1FF', constant: 'FF9E64', builtin: '7DCFFF', global: '2AC3DE', type: '2AC3DE', function: '82AAFF', identifier: 'D6DEEB', string: '9ECE6A', escape: 'BB9AF7', interp: '89DDFF', number: 'FF9E64', comment: '5C6687', operator: '89DDFF' },
@@ -63,7 +68,7 @@ const THEMES = [
   },
 ];
 
-const ACCENTS = ['#7c6cff', '#0078d4', '#00a2ff', '#7c4dff', '#c2185b', '#e64a19', '#f9a825', '#2e7d32', '#00897b', '#5c6bc0', '#ec407a'];
+const ACCENTS = ['#e5484d', '#7c6cff', '#0078d4', '#00a2ff', '#7c4dff', '#c2185b', '#e64a19', '#f9a825', '#2e7d32', '#00897b', '#5c6bc0', '#ec407a'];
 
 function customThemes() {
   try { return JSON.parse(localStorage.getItem('bloxcode.customThemes') || '[]'); } catch (_) { return []; }
@@ -110,6 +115,7 @@ function applyThemeColors(theme, accent) {
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   document.body.classList.toggle('theme-light', light);
   document.body.classList.toggle('theme-hc', theme.type === 'hc');
+  document.body.classList.toggle('subtle-status', !!theme.subtleStatus);
   bridge.post('window:titleColor', { color: u.bg, symbolColor: u.fg });
 }
 
@@ -146,7 +152,7 @@ function defineMonacoTheme(theme, accent) {
       'editor.lineHighlightBackground': u.lineHighlight,
       'editorLineNumber.foreground': u.lineNumber,
       'editorLineNumber.activeForeground': u.fgStrong,
-      'editorCursor.foreground': acc,
+      'editorCursor.foreground': u.cursor || acc,
       'editorWidget.background': u.widget,
       'editorWidget.border': u.widgetBorder,
       'editorSuggestWidget.background': u.widget,

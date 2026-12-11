@@ -2,16 +2,16 @@
   <!-- Bloxcode: an isometric block with a code prompt (">" and "_") on its sides -->
   <defs>
     <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#C4B5FD"/>
-      <stop offset="1" stop-color="#8B9CFF"/>
+      <stop offset="0" stop-color="#FF8A80"/>
+      <stop offset="1" stop-color="#F2545B"/>
     </linearGradient>
     <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7C5CFF"/>
-      <stop offset="1" stop-color="#5132E0"/>
+      <stop offset="0" stop-color="#E5243B"/>
+      <stop offset="1" stop-color="#B0122A"/>
     </linearGradient>
     <linearGradient id="right" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#38BDF8"/>
-      <stop offset="1" stop-color="#2563EB"/>
+      <stop offset="0" stop-color="#A3172D"/>
+      <stop offset="1" stop-color="#6E0B1C"/>
     </linearGradient>
   </defs>
   <g transform="translate(512 512) scale(1.45) translate(-512 -516)">

@@ -1338,7 +1338,7 @@ local toolbar = plugin:CreateToolbar("Bloxcode")
 local toolbarButton = toolbar:CreateButton(
 	"Bloxcode",
 	"Open the Bloxcode window (external code editor)",
-	"rbxasset://textures/ui/Settings/Help/AdvancedIcon@2x.png"
+	"rbxassetid://86491960340874"
 )
 toolbarButton.ClickableWhenViewportHidden = true
 
@@ -1348,6 +1348,8 @@ local widget = plugin:CreateDockWidgetPluginGui(
 )
 widget.Title = "Bloxcode"
 widget.Name = "Bloxcode"
+
+local BRAND_RED = Color3.fromRGB(229, 72, 77)
 
 local function themeColor(style, modifier)
 	return settings().Studio.Theme:GetColor(style, modifier)
@@ -1440,7 +1442,7 @@ function setStatus(text, kind)
 	dot.BackgroundColor3 = colors[currentKind] or colors.off
 	statusLabel.Text = currentStatus or ""
 	toggle.Text = codeMode and "Code Mode: ON" or "Code Mode: OFF"
-	toggle.BackgroundColor3 = codeMode and Color3.fromRGB(22, 130, 93) or Color3.fromRGB(70, 70, 70)
+	toggle.BackgroundColor3 = codeMode and BRAND_RED or Color3.fromRGB(70, 70, 70)
 end
 
 local function applyTheme()

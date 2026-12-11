@@ -13,7 +13,8 @@ Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd> or the gear at the bottom left
 
 | Theme | Type |
 | --- | --- |
-| Bloxcode Night | dark (default) |
+| Bloxcode Graphite | dark, red accents (default) |
+| Bloxcode Night | dark |
 | Bloxcode Day | light |
 | Dark+ | dark, like VS Code |
 | Light+ | light |

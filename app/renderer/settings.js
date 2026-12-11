@@ -3,7 +3,7 @@
 'use strict';
 
 const SETTING_DEFAULTS = {
-  theme: 'bloxcode-night',
+  theme: 'graphite',
   accent: null,
   uiFontSize: 13,
   fontFamily: 'Cascadia Code',
@@ -308,7 +308,7 @@ settingsPage.addEventListener('click', async (e) => {
     case 'delete-theme': {
       const id = S('theme');
       localStorage.setItem('bloxcode.customThemes', JSON.stringify(customThemes().filter((t) => t.id !== id)));
-      setS('theme', 'bloxcode-night');
+      setS('theme', 'graphite');
       break;
     }
     case 'lsp-restart': bridge.invoke('lsp:restart'); toast('Restarting the Luau language server…'); break;

@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Layout from "@theme/Layout"
 import Link from "@docusaurus/Link"
 import useBaseUrl from "@docusaurus/useBaseUrl"
 import styles from "./index.module.css"
 
+// The home page is told like a film: a cold open, a reveal, three chapters, a montage and the end credits.
+
 const Icon = ({ d, className }) => (
-  <svg viewBox="0 0 24 24" className={className || styles.featureIcon} aria-hidden="true">
+  <svg viewBox="0 0 24 24" className={className || styles.icon} aria-hidden="true">
     <path d={d} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
 const ICONS = {
-  check: "M20 6L9 17l-5-5",
-  play: "M7 4v16l13-8z",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3",
   history: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2",
   sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4",
@@ -20,52 +20,72 @@ const ICONS = {
   box: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
   split: "M3 5h18v14H3zM12 5v14",
   command: "M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z",
-  sync: "M4 9h13l-3-3M20 15H7l3 3",
   update: "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5",
   discord: "M8 12h.01M16 12h.01M7.5 7.5c3-1.3 6-1.3 9 0M7.5 16.5c3 1.3 6 1.3 9 0M5 17c-1.5-3-2-6.5-.5-10 1.5-.8 3-1.3 4.5-1.5l.8 1.6M19 17c1.5-3 2-6.5.5-10-1.5-.8-3-1.3-4.5-1.5l-.8 1.6M5 17c1.3 1 2.8 1.7 4.3 2l.9-1.7M19 17c-1.3 1-2.8 1.7-4.3 2l-.9-1.7",
-  explorer: "M3 6h6l2 2h10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 6V5a1 1 0 0 1 1-1h4l2 2",
   sparkle: "M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z",
   bolt: "M13 3L5 13.5h6L10 21l8-10.5h-6z",
   grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6",
   tag: "M3 12.6V4a1 1 0 0 1 1-1h8.6a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.6 8.6a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7zM8 8h.01",
+  play: "M7 4v16l13-8z",
 }
 
-const SMALL_FEATURES = [
-  ["explorer", "Live Explorer", "Your whole place, mirrored live. Create, move and rename anything."],
-  ["box", "Wally packages", "Cmdr, Knit, Promise, Fusion and thousands more with one click."],
-  ["split", "Split editor", "Two scripts side by side."],
-  ["command", "Command palette", "Every action, one shortcut away."],
-  ["discord", "Discord presence", "Show what you're building."],
-  ["update", "Updates itself", "New versions install on startup, like Discord."],
-  ["bolt", "Remote map", "Every RemoteEvent and who fires it, with warnings for unchecked client data."],
-  ["grid", "Templates", "Shop, saving, checkpoints, rounds and more in one click."],
-  ["tag", "Tags & attributes", "Every tag and attribute in your place, in one list."],
+// The montage: two rows of features that drift past like film frames.
+const MONTAGE = [
+  [
+    ["search", "Search & replace", "Every script at once, with regex. Replace All is one undo step."],
+    ["history", "Script history", "Every version, a side-by-side diff and one-click restore."],
+    ["play", "Play tests", "Play, Run and Stop in Bloxcode. Click an error to open the line."],
+    ["sliders", "Properties", "Colors, sizes, attributes and tags without leaving the editor."],
+    ["github", "GitHub", "Publish your scripts in one click. Works with Rojo too."],
+    ["box", "Wally packages", "Knit, Fusion, Promise and thousands more with one click."],
+  ],
+  [
+    ["bolt", "Remote map", "Every RemoteEvent and who fires it, with warnings for unchecked data."],
+    ["grid", "Templates", "Shop, saving, checkpoints and rounds, ready to go."],
+    ["sparkle", "12 themes", "Any accent color, your fonts, or import a VS Code theme."],
+    ["split", "Split editor", "Two scripts side by side."],
+    ["command", "Command palette", "Every action, one shortcut away."],
+    ["tag", "Tags & attributes", "Every tag and attribute in your place, in one list."],
+    ["discord", "Discord presence", "Show what you're building."],
+    ["update", "Updates itself", "New versions install on startup."],
+  ],
 ]
 
-const THEMES = [
-  ["Bloxcode Night", "#11131f", "#0b0d17", ["#c4a1ff", "#82aaff", "#9ece6a", "#5c6687"]],
-  ["Bloxcode Day", "#ffffff", "#eef0f8", ["#7c3aed", "#2563eb", "#15803d", "#8c93ad"]],
-  ["Roblox Studio", "#252525", "#2b2b2b", ["#f86d7c", "#fdfbac", "#adf195", "#666666"]],
-  ["Dracula", "#282a36", "#21222c", ["#ff79c6", "#50fa7b", "#f1fa8c", "#6272a4"]],
-  ["One Dark", "#282c34", "#21252b", ["#c678dd", "#61afef", "#98c379", "#5c6370"]],
-  ["GitHub Dark", "#0d1117", "#010409", ["#ff7b72", "#d2a8ff", "#a5d6ff", "#8b949e"]],
-  ["Monokai", "#272822", "#1e1f1c", ["#f92672", "#a6e22e", "#e6db74", "#75715e"]],
-  ["Solarized", "#fdf6e3", "#eee8d5", ["#859900", "#268bd2", "#2aa198", "#93a1a1"]],
+// Subtitles shown while the editor rolls into frame.
+const SUBTITLES = [
+  "This is your game.",
+  "Every script. Live-synced with Studio.",
+  "Typed, tested and versioned.",
+  "In an editor that feels like VS Code.",
 ]
 
-const STEPS = [
-  { title: "Install", text: "Run the installer. The Studio plugin is set up automatically, and a short setup assistant picks your theme." },
-  { title: "Turn on Code Mode", text: "In Studio, open Plugins → Bloxcode, turn on Code Mode and allow the permissions." },
-  { title: "Start coding", text: "Double-click a script and it opens in Bloxcode. Type, and Studio is updated instantly." },
+const CLAUDE_TOOLS = [
+  "get_explorer · scripts",
+  "read_scripts · Main, DataService",
+  "create_tree · Workspace.Coins",
+  "create_instance · ServerScriptService.CoinSpawner",
+  "get_diagnostics · no problems",
+  "start_playtest · 15 s · 0 errors",
 ]
 
-const SHORTCUTS = [
-  [["Mod", "P"], "Open a script"],
-  [["Mod", "Shift", "P"], "Command palette"],
-  [["Mod", "Shift", "F"], "Search all scripts"],
-  [["F5"], "Play test"],
-  [["F12"], "Go to definition"],
-  [["Mod", "J"], "Output panel"],
+const SCENES = [
+  { title: "Install", text: "Run the installer. The Studio plugin sets itself up." },
+  { title: "Code Mode", text: "In Studio, open Plugins → Bloxcode and turn on Code Mode." },
+  { title: "Action", text: "Double-click a script. It opens in Bloxcode, and every keystroke lands in Studio." },
+]
+
+const CREDITS = [
+  ["Directed by", "You"],
+  ["Editor", "Monaco, the heart of VS Code"],
+  ["Type checking", "luau-lsp"],
+  ["Linting", "Selene"],
+  ["Co-starring", "Claude"],
+  ["Packages", "Wally"],
+  ["Version control", "GitHub"],
+  ["Studio plugin", "CodeBridge"],
+  ["Hosted on", "Cloudflare Workers"],
+  ["Docs built with", "Moonwave"],
+  ["Price of admission", "Free and open source"],
 ]
 
 const PLATFORMS = {
@@ -83,248 +103,245 @@ function usePlatform() {
   return platform
 }
 
+// True once the element has scrolled into view (stays true).
+function useInView(threshold = 0.3) {
+  const ref = useRef(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return undefined
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen, threshold])
+  return [ref, seen]
+}
+
+// Writes how far a tall section has been scrolled through (0..1) into its --p CSS variable.
+function useScrollProgress(onProgress) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const r = el.getBoundingClientRect()
+      const total = r.height - window.innerHeight
+      const p = Math.min(1, Math.max(0, total > 0 ? -r.top / total : 0))
+      el.style.setProperty("--p", p.toFixed(4))
+      if (onProgress) onProgress(p)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame) }
+  }, [onProgress])
+  return ref
+}
+
 const DOWNLOAD_ICON = (
   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-)
-const GITHUB_ICON = (
-  <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
 )
 
 function Window({ src, alt, className }) {
   return (
     <div className={`${styles.window} ${className || ""}`}>
-      <div className={styles.windowBar}>
-        <span />
-        <span />
-        <span />
-      </div>
+      <div className={styles.windowBar}><span /><span /><span /></div>
       <img src={src} alt={alt} loading="lazy" />
     </div>
+  )
+}
+
+function ColdOpen({ main }) {
+  const logo = useBaseUrl("img/logo.png")
+  return (
+    <section className={styles.cold}>
+      <div className={styles.flare} aria-hidden="true" />
+      <div className={styles.coldInner}>
+        <p className={`${styles.presents} ${styles.seq1}`}>Bloxcode presents</p>
+        <img src={logo} alt="" className={`${styles.coldLogo} ${styles.seq2}`} />
+        <h1 className={`${styles.coldTitle} ${styles.seq3}`}>
+          Roblox code,
+          <br />
+          <span className={styles.red}>the way it should feel.</span>
+        </h1>
+        <p className={`${styles.coldSub} ${styles.seq4}`}>
+          A modern editor for Roblox Studio. Live sync, real Luau type checking, play tests, GitHub and Claude built in.
+        </p>
+        <div className={`${styles.ctas} ${styles.seq5}`}>
+          <a className={`${styles.btn} ${styles.btnPrimary}`} href={main.href}>{DOWNLOAD_ICON}Download for {main.label}</a>
+          <Link className={`${styles.btn} ${styles.btnGhost}`} to="/changelog">
+            <span className={styles.newDot} /> New in 2.3: a new look in red
+          </Link>
+        </div>
+      </div>
+      <div className={`${styles.scrollCue} ${styles.seq6}`} aria-hidden="true"><span>Scroll to begin</span><i /></div>
+    </section>
+  )
+}
+
+function Reveal() {
+  const [sub, setSub] = useState(0)
+  const ref = useScrollProgress(React.useCallback((p) => setSub(Math.min(SUBTITLES.length - 1, Math.floor(p * SUBTITLES.length * 1.05))), []))
+  return (
+    <section ref={ref} className={styles.reveal}>
+      <div className={styles.revealStage}>
+        <div className={styles.revealFrame}>
+          <Window src={useBaseUrl("img/editor.png")} alt="Bloxcode with a script, the Explorer and the Output panel" />
+        </div>
+        <p className={styles.subtitle} key={sub}>{SUBTITLES[sub]}</p>
+      </div>
+    </section>
+  )
+}
+
+function Chapter({ n, time, label, title, children, media, flip }) {
+  const [ref, seen] = useInView(0.25)
+  return (
+    <section ref={ref} className={`${styles.chapter} ${flip ? styles.flip : ""} ${seen ? styles.in : ""}`}>
+      <div className={styles.chapterText}>
+        <div className={styles.slate}><span className={styles.slateNum}>Chapter {n}</span><span className={styles.timecode}>{time}</span></div>
+        <p className={styles.chapterLabel}>{label}</p>
+        <h2 className={styles.chapterTitle}>{title}</h2>
+        {children}
+      </div>
+      <div className={styles.chapterMedia}>{media}</div>
+    </section>
+  )
+}
+
+function ClaudeScene() {
+  const [ref, seen] = useInView(0.35)
+  return (
+    <div ref={ref} className={`${styles.chat} ${seen ? styles.playing : ""}`} aria-label="Example chat with Claude">
+      <div className={styles.chatUser}>Add a coin system: coins spawn on the map and the count shows in the leaderboard.</div>
+      <div className={styles.chatTools}>
+        {CLAUDE_TOOLS.map((t, i) => <span key={t} style={{ "--i": i }}>{t}</span>)}
+      </div>
+      <div className={styles.chatClaude}>Done. Coins spawn every 5 seconds and add 1 to <code>leaderstats.Coins</code>. I ran a play test: no errors.</div>
+    </div>
+  )
+}
+
+function Montage() {
+  const [ref, seen] = useInView(0.2)
+  return (
+    <section ref={ref} className={`${styles.montage} ${seen ? styles.in : ""}`}>
+      <div className={styles.titleCard}>
+        <p className={styles.chapterLabel}>Also starring</p>
+        <h2 className={styles.bigTitle}>Everything the Studio editor can't do.</h2>
+      </div>
+      {MONTAGE.map((row, r) => (
+        <div key={r} className={`${styles.reel} ${r ? styles.reelBack : ""}`}>
+          <div className={styles.reelTrack}>
+            {[...row, ...row].map(([icon, title, text], i) => (
+              <div key={i} className={styles.frame} aria-hidden={i >= row.length}>
+                <Icon d={ICONS[icon]} />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className={styles.stats}>
+        <div><b>38</b><span>tools for Claude</span></div>
+        <div><b>12</b><span>color themes</span></div>
+        <div><b>1 click</b><span>play tests and GitHub</span></div>
+        <div><b>0 €</b><span>free and open source</span></div>
+      </div>
+    </section>
+  )
+}
+
+function Setup() {
+  const [ref, seen] = useInView(0.3)
+  return (
+    <section ref={ref} className={`${styles.setup} ${seen ? styles.in : ""}`}>
+      <div className={styles.titleCard}>
+        <p className={styles.chapterLabel}>Setup</p>
+        <h2 className={styles.bigTitle}>Three scenes to your first take.</h2>
+      </div>
+      <div className={styles.strip}>
+        {SCENES.map((s, i) => (
+          <div key={s.title} className={styles.scene} style={{ "--i": i }}>
+            <span className={styles.sceneNum}>Scene {i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Credits({ main }) {
+  const [ref, seen] = useInView(0.3)
+  const logo = useBaseUrl("img/logo.png")
+  return (
+    <section ref={ref} className={`${styles.credits} ${seen ? styles.rolling : ""}`}>
+      <div className={styles.roll} aria-label="Credits">
+        <div className={styles.rollTrack}>
+          {CREDITS.map(([role, name]) => (
+            <div key={role} className={styles.credit}><span>{role}</span><b>{name}</b></div>
+          ))}
+        </div>
+      </div>
+      <div className={styles.finale}>
+        <img src={logo} alt="" className={styles.finaleLogo} />
+        <h2 className={styles.bigTitle}>Your next scene starts here.</h2>
+        <p>Install, turn on Code Mode, done. Free, open source, and it keeps itself up to date.</p>
+        <div className={styles.ctas}>
+          <a className={`${styles.btn} ${styles.btnPrimary}`} href={main.href}>{DOWNLOAD_ICON}Download for {main.label}</a>
+          <Link className={`${styles.btn} ${styles.btnGhost}`} to="/docs/intro">Read the docs</Link>
+        </div>
+        <p className={styles.fine}>{main.label === "macOS" ? <a href="/download/windows">Also for Windows</a> : <a href="/download/mac">Also for Mac</a>} · Not affiliated with Roblox Corporation</p>
+      </div>
+    </section>
   )
 }
 
 export default function Home() {
   const platform = usePlatform()
   const main = PLATFORMS[platform]
-  const mod = platform === "mac" ? "⌘" : "Ctrl"
+  const [js, setJs] = useState(false)
+  useEffect(() => setJs(true), [])
   return (
     <Layout title="The modern code editor for Roblox Studio" description="Bloxcode is a modern editor for Roblox Studio: live sync, real Luau type checking, play tests, search across all scripts, GitHub and Claude built in.">
-      <main className={styles.page}>
-        <section className={styles.hero}>
-          <div className={styles.aurora} aria-hidden="true"><span /><span /><span /></div>
-          <div className={styles.dots} aria-hidden="true" />
-          <div className={styles.heroInner}>
-            <div className={styles.brand}>
-              <img src={useBaseUrl("img/logo.png")} alt="" className={styles.heroLogo} />
-              <span className={styles.brandName}>Bloxcode</span>
-            </div>
-            <Link className={styles.badge} to="/changelog">
-              <span className={styles.badgeNew}>New</span> Bloxcode 2.2: auto end & a faster Claude · See what's new <span aria-hidden="true">→</span>
-            </Link>
-            <h1 className={styles.title}>
-              Write Roblox code
-              <br />
-              <span className={styles.gradient}>like in VS Code.</span>
-            </h1>
-            <p className={styles.subtitle}>
-              A modern editor for Roblox Studio with live sync, real Luau type checking, play tests, search across every script, GitHub and Claude built in.
-            </p>
-            <div className={styles.ctas}>
-              <a className={`${styles.btn} ${styles.btnPrimary}`} href={main.href}>
-                {DOWNLOAD_ICON}
-                Download for {main.label}
-              </a>
-              <Link className={`${styles.btn} ${styles.btnGhost}`} to="/docs/intro">
-                Get started
-              </Link>
-              <a className={`${styles.btn} ${styles.btnGhost}`} href="https://github.com/Veitheim/bloxcode">
-                {GITHUB_ICON}
-                GitHub
-              </a>
-            </div>
-            <p className={styles.meta}>Free and open source · Updates itself · {platform === "mac" ? <a href="/download/windows">Also for Windows</a> : <a href="/download/mac">Also for Mac</a>}</p>
-          </div>
-          <div className={styles.heroShot}>
-            <Window src={useBaseUrl("img/editor.png")} alt="Bloxcode 2.0 with a script, the Explorer and the Output panel" />
-          </div>
-        </section>
+      <main className={`${styles.page} ${js ? styles.js : ""}`}>
+        <div className={styles.grain} aria-hidden="true" />
+        <ColdOpen main={main} />
+        <Reveal />
 
-        <section className={styles.stats}>
-          <div><b>38</b><span>tools for Claude</span></div>
-          <div><b>11</b><span>color themes</span></div>
-          <div><b>1 click</b><span>play tests & GitHub</span></div>
-          <div><b>100%</b><span>free & open source</span></div>
-        </section>
+        <Chapter
+          n="01" time="00:01:12:08" label="Luau type checking" title="Catch the bug before the take."
+          media={<Window src={useBaseUrl("img/problems.png")} alt="A type error and the Problems panel" />}
+        >
+          <p className={styles.chapterBody}>Errors while you type, hover docs for the whole Roblox API, autocomplete that knows your Explorer, Go to Definition and Rename across scripts.</p>
+          <Link to="/docs/luau" className={styles.more}>How it works →</Link>
+        </Chapter>
 
-        <section className={styles.section}>
-          <div className={styles.sectionHead}>
-            <span className={styles.eyebrow}>What's inside</span>
-            <h2>Everything the Studio editor can't do</h2>
-            <p>Built for Roblox from the ground up, with the tools you know from VS Code.</p>
-          </div>
-          <div className={styles.bento}>
-            <div className={`${styles.card} ${styles.cardWide}`}>
-              <div className={styles.cardText}>
-                <Icon d={ICONS.check} />
-                <h3>Real Luau type checking</h3>
-                <p>Errors while you type, hover docs for the whole Roblox API, autocomplete that knows your Explorer, Go to Definition, Find References and Rename across scripts.</p>
-                <Link to="/docs/luau" className={styles.more}>How it works →</Link>
-              </div>
-              <img src={useBaseUrl("img/problems.png")} alt="A type error and the Problems panel" className={styles.cardShot} loading="lazy" />
-            </div>
-            <div className={styles.card}>
-              <Icon d={ICONS.play} />
-              <h3>Play tests in one click</h3>
-              <p>Press Play and Studio comes to the front, with a floating Bloxcode window for Stop, errors and the Output. Click an error to open the line.</p>
-              <div className={styles.playMock}><span className={styles.pPlay}>▶ Play</span><span>▷ Run</span><span className={styles.pErr}>ServerScriptService.Main:21</span></div>
-            </div>
-            <div className={styles.card}>
-              <Icon d={ICONS.search} />
-              <h3>Search & replace everything</h3>
-              <p>Every script in the place at once, with regex, match case and a path filter. Replace All is one undo step.</p>
-            </div>
-            <div className={styles.card}>
-              <Icon d={ICONS.history} />
-              <h3>Script history</h3>
-              <p>Every version of every script, who changed it, a side-by-side diff and one-click restore.</p>
-            </div>
-            <div className={styles.card}>
-              <Icon d={ICONS.sliders} />
-              <h3>Properties panel</h3>
-              <p>Edit colors, sizes, text, attributes and tags of any object without leaving the editor.</p>
-            </div>
-            <div className={`${styles.card} ${styles.cardHalf}`}>
-              <Icon d={ICONS.sparkle} />
-              <h3>Themes you'll love</h3>
-              <p>Eleven themes, any accent color, your favorite fonts. Or import a VS Code theme.</p>
-              <div className={styles.swatches}>
-                {THEMES.map(([name, editor, side, colors]) => (
-                  <div key={name} className={styles.swatch} title={name}>
-                    <div className={styles.swSide} style={{ background: side }} />
-                    <div className={styles.swEd} style={{ background: editor }}>
-                      {colors.map((c, i) => <i key={i} style={{ background: c, width: `${[55, 80, 42, 66][i]}%` }} />)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className={`${styles.card} ${styles.cardHalf}`}>
-              <Icon d={ICONS.github} />
-              <h3>GitHub in one click</h3>
-              <p>Create a repository and publish your scripts. Bloxcode shows what changed; the layout works with Rojo too.</p>
-              <pre className={styles.tree}>{`src/
-  ServerScriptService/
-    Main.server.luau
-  ReplicatedStorage/
-    Shared/Util.luau
-default.project.json`}</pre>
-            </div>
-          </div>
-          <div className={styles.smallFeatures}>
-            {SMALL_FEATURES.map(([icon, title, text]) => (
-              <div key={title} className={styles.small}>
-                <Icon d={ICONS[icon]} className={styles.smallIcon} />
-                <div>
-                  <h4>{title}</h4>
-                  <p>{text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Chapter
+          n="02" time="00:02:47:19" label="Claude" title="Your co-star writes code, too." flip
+          media={<ClaudeScene />}
+        >
+          <p className={styles.chapterBody}>Chat with Claude inside Bloxcode. It reads your game, writes the scripts, builds GUIs, runs play tests and fixes its own errors while you watch every change. Each change is one undo step in Studio.</p>
+          <Link to="/docs/claude" className={styles.more}>How it works →</Link>
+        </Chapter>
 
-        <section className={`${styles.section} ${styles.split} ${styles.splitReverse}`}>
-          <div className={styles.chat} aria-label="Example chat with Claude">
-            <div className={styles.chatUser}>Add a coin system: coins spawn on the map and the count shows in the leaderboard.</div>
-            <div className={styles.chatTools}>
-              <span>get_explorer · scripts</span>
-              <span>read_scripts · Main, DataService</span>
-              <span>create_tree · Workspace.Coins</span>
-              <span>create_instance · ServerScriptService.CoinSpawner</span>
-              <span>get_diagnostics · no problems</span>
-              <span>start_playtest · 15 s · 0 errors</span>
-            </div>
-            <div className={styles.chatClaude}>Done. Coins spawn every 5 seconds and add 1 to <code>leaderstats.Coins</code>. I ran a play test: no errors. Want a sound when a coin is collected?</div>
-          </div>
-          <div className={styles.splitText}>
-            <span className={styles.eyebrow}>Claude</span>
-            <h2>Build your game with Claude.</h2>
-            <p>
-              Chat with Claude right inside Bloxcode. It reads your game, writes the scripts, builds GUIs, runs play tests and fixes its own errors, while you watch every change.
-            </p>
-            <ul className={styles.checks}>
-              <li>34 tools: play tests, run code, undo, type checks</li>
-              <li>Review every change as a diff before it applies</li>
-              <li>Every change is one undo step in Studio</li>
-              <li>Your Claude plan, an API key, or Claude Desktop</li>
-            </ul>
-            <Link className={`${styles.btn} ${styles.btnGhost}`} to="/docs/claude" style={{ marginTop: 22 }}>
-              How it works
-            </Link>
-          </div>
-        </section>
+        <Chapter
+          n="03" time="00:04:03:02" label="Explorer" title="Your whole game. One right-click."
+          media={<Window src={useBaseUrl("img/explorer.png")} alt="Context menu in the Bloxcode Explorer" />}
+        >
+          <p className={styles.chapterBody}>The same structure as Studio. Create scripts, RemoteEvents or folders here and they appear in Studio instantly. Drag and drop to move, error counts next to every script.</p>
+          <Link to="/docs/explorer" className={styles.more}>How it works →</Link>
+        </Chapter>
 
-        <section className={`${styles.section} ${styles.split}`}>
-          <div className={styles.splitText}>
-            <span className={styles.eyebrow}>Explorer</span>
-            <h2>Your whole game. One right-click.</h2>
-            <p>
-              The Explorer shows the same structure as Studio. Create Scripts, RemoteEvents or folders right here and they appear in Studio instantly.
-            </p>
-            <ul className={styles.checks}>
-              <li>Drag & drop to move</li>
-              <li>Error counts next to every script</li>
-              <li>"Select in Studio" jumps to the object</li>
-              <li>Every change is one undo step in Studio</li>
-            </ul>
-          </div>
-          <Window src={useBaseUrl("img/explorer.png")} alt="Context menu in the Bloxcode Explorer" className={styles.splitShot} />
-        </section>
-
-        <section className={styles.section}>
-          <div className={styles.sectionHead}>
-            <span className={styles.eyebrow}>Setup</span>
-            <h2>Ready in three steps</h2>
-          </div>
-          <div className={styles.steps}>
-            {STEPS.map((s, i) => (
-              <div key={s.title} className={styles.step}>
-                <span className={styles.stepNum}>{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
-          </div>
-          <div className={styles.shortcuts}>
-            {SHORTCUTS.map(([keys, label]) => (
-              <div key={label} className={styles.shortcut}>
-                <span className={styles.keys}>
-                  {keys.map((k) => (
-                    <kbd key={k}>{k === "Mod" ? mod : k}</kbd>
-                  ))}
-                </span>
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className={styles.cta}>
-          <div className={styles.ctaGlow} aria-hidden="true" />
-          <img src={useBaseUrl("img/logo.png")} alt="" className={styles.ctaLogo} />
-          <h2>Ready for better Roblox code?</h2>
-          <p>Install, turn on Code Mode, done. Free, open source, and it keeps itself up to date.</p>
-          <div className={styles.ctas}>
-            <a className={`${styles.btn} ${styles.btnPrimary}`} href={main.href}>
-              {DOWNLOAD_ICON}
-              Download for {main.label}
-            </a>
-            <a className={`${styles.btn} ${styles.btnGhost}`} href="https://github.com/Veitheim/bloxcode">
-              {GITHUB_ICON}
-              View source on GitHub
-            </a>
-          </div>
-        </section>
+        <Montage />
+        <Setup />
+        <Credits main={main} />
       </main>
     </Layout>
   )
