@@ -54,6 +54,20 @@ The chat shows each step Claude takes (✓ done, ✕ failed). **Stop** ends the 
 
 Select code in the editor, right-click → **Ask Claude About This Code** to start a message with that code.
 
+### Speed
+
+The picker next to **Send** sets how Claude works:
+
+| Speed | Model | Good for |
+| --- | --- | --- |
+| **Fast** | Sonnet, short thinking | Small changes, questions, quick fixes |
+| **Balanced** (default) | Sonnet | Most tasks |
+| **Thorough** | Opus, longer thinking | Hard bugs and big systems |
+
+Fast and Balanced answer quicker and use about half as much of your plan or API budget as Thorough.
+
+**Tips for faster answers:** name the script you mean (*"In ServerScriptService.Shop, …"*), start a new chat (**+**) for each new task, and write *"no play test"* when you test yourself.
+
 ## 3. Review changes (optional)
 
 Turn on **Review changes** under the chat box (or **Settings → Claude**). Then every script change from Claude first appears as a side-by-side diff. **Accept** applies it in Studio, **Reject** tells Claude no, optionally with a note like *"use a ModuleScript instead"*.

@@ -988,7 +988,10 @@ function applyChatState() {
   $('#chat-log').classList.toggle('hidden', setup);
   $('#chat-form').classList.toggle('hidden', setup);
   if (setup) renderChatSetup();
-  $('#chat-mode').textContent = !st ? '' : st.mode === 'api' ? `API key · ${st.model || ''}` : st.mode === 'code' ? 'Your Claude plan (Claude Code)' : '';
+  // The panel is narrow: the connection goes in the tooltip, the space goes to the speed picker.
+  $('#chat-mode').textContent = '';
+  $('#chat-mode').title = !st ? '' : st.mode === 'api' ? `Using your API key${st.model ? ' · ' + st.model : ''}` : st.mode === 'code' ? 'Using your Claude plan (Claude Code)' : '';
+  if (st && st.speed) $('#chat-speed').value = st.speed;
   chatBusy = !!(st && st.busy);
   $('#chat-send').disabled = chatBusy;
   $('#chat-stop').classList.toggle('hidden', !chatBusy);
@@ -1185,6 +1188,9 @@ $('#chat-input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#chat-form').requestSubmit(); }
 });
 $('#chat-stop').addEventListener('click', () => bridge.chat.stop());
+$('#chat-speed').addEventListener('change', async (e) => {
+  try { chatState = await bridge.chat.setSpeed(e.target.value); applyChatState(); } catch (err) { toast(String(err.message || err), 'error'); }
+});
 $('#chat-new').addEventListener('click', () => { if (!chatBusy || confirm('Stop Claude and start a new chat?')) { bridge.chat.reset(); chatSetupOpen = false; applyChatState(); } });
 $('#chat-settings').addEventListener('click', () => { chatSetupOpen = !chatSetupOpen || !chatReady(chatState); applyChatState(); });
 

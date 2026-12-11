@@ -173,3 +173,87 @@ function setupInstanceLinks(ed) {
     toast(`Selected ${pathOf(n).map((p) => p.name).join('.')} in Studio`);
   });
 }
+
+// ---------- Auto end ----------
+// Strip comments and strings so keywords inside them don't count.
+function stripLuau(text) {
+  return text.replace(/--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|--[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?/g,
+    (m) => m.replace(/[^\n]/g, ' '));
+}
+
+/** Openers (function, if, do, repeat) minus closers (end, until) in the whole text. */
+function blockBalance(text) {
+  let n = 0;
+  for (const m of stripLuau(text).matchAll(/(?<![\w.:])(function|if|do|repeat|end|until)(?!\w)/g)) n += m[1] === 'end' || m[1] === 'until' ? -1 : 1;
+  return n;
+}
+
+const OPENER_RE = /(\bthen|\bdo|\brepeat|\bfunction\b[^()]*\([^()]*\)(\s*:\s*[^=()]+)?)\s*$/;
+
+function setupAutoEnd(ed) {
+  let busy = false;
+  ed.onDidChangeModelContent((e) => {
+    if (busy || e.isUndoing || e.isRedoing || e.isFlush || !S('autoEnd')) return;
+    const nl = e.changes.filter((c) => /^\r?\n[ \t]*$/.test(c.text));
+    if (nl.length !== 1 || e.changes.some((c) => c !== nl[0] && /\S/.test(c.text))) return;
+    const model = ed.getModel();
+    if (!model || model.getLanguageId() !== 'luau') return;
+    const openLine = nl[0].range.startLineNumber;
+    const bodyLine = openLine + 1;
+    if (bodyLine > model.getLineCount()) return;
+    const opener = stripLuau(model.getLineContent(openLine)).replace(/\s+$/, '');
+    const m = opener.match(OPENER_RE);
+    if (!m) return;
+    if (blockBalance(model.getValue()) <= 0) return; // already closed
+    const indent = (model.getLineContent(openLine).match(/^[ \t]*/) || [''])[0];
+    const body = model.getLineContent(bodyLine);
+    const bodyIndent = (body.match(/^[ \t]*/) || [''])[0];
+    const rest = body.slice(bodyIndent.length);
+    // Code after the cursor (other than closing brackets) means the user split a line: leave it.
+    if (rest && !/^[)\]}]+[,;]?\s*$/.test(rest)) return;
+    // A more indented next line means the block already has a body (the user is wrapping code).
+    for (let i = bodyLine + 1; i <= model.getLineCount(); i++) {
+      const t = model.getLineContent(i);
+      if (!t.trim()) continue;
+      if ((t.match(/^[ \t]*/) || [''])[0].length > indent.length) return;
+      break;
+    }
+    let closer = m[1] === 'repeat' ? 'until ' : 'end';
+    if (rest) closer += rest.trim();
+    else if (/function/.test(m[1])) {
+      let open = 0;
+      for (const ch of opener) { if (ch === '(') open++; else if (ch === ')' && open > 0) open--; }
+      closer += ')'.repeat(open);
+    }
+    const eol = model.getEOL();
+    busy = true;
+    queueMicrotask(() => {
+      try {
+        if (ed.getModel() !== model) return;
+        const range = new monaco.Range(bodyLine, bodyIndent.length + 1, bodyLine, body.length + 1);
+        ed.executeEdits('autoEnd', [{ range, text: eol + indent + closer }],
+          [new monaco.Selection(bodyLine, bodyIndent.length + 1, bodyLine, bodyIndent.length + 1)]);
+        ed.pushUndoStop();
+      } finally { busy = false; }
+    });
+  });
+}
+
+/** A whole-block snippet for a keyword suggestion, or null. `before` is the line text before the word. */
+function blockSnippet(word, before) {
+  if (typeof S === 'function' && !S('autoEnd')) return null;
+  const lineStart = /^\s*$/.test(before);
+  if (word === 'function') {
+    if (/^\s*(local\s+)?$/.test(before)) return 'function ${1:name}(${2})\n\t$0\nend';
+    if (/([(,={]|\breturn)\s*$/.test(before)) return 'function(${1})\n\t$0\nend';
+    return null;
+  }
+  if (!lineStart) return null;
+  return {
+    if: 'if ${1} then\n\t$0\nend',
+    for: 'for ${1} do\n\t$0\nend',
+    while: 'while ${1} do\n\t$0\nend',
+    repeat: 'repeat\n\t$0\nuntil ${1}',
+    do: 'do\n\t$0\nend',
+  }[word] || null;
+}

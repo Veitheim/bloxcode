@@ -85,11 +85,21 @@ function initLspClient() {
       const list = Array.isArray(r) ? r : r.items || [];
       const word = model.getWordUntilPosition(position);
       const fallback = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+      const before = model.getLineContent(position.lineNumber).slice(0, word.startColumn - 1);
       return {
         incomplete: !!r.isIncomplete,
         suggestions: list.map((it) => {
           const edit = it.textEdit;
           const range = edit ? (edit.range ? toRange(edit.range) : { insert: toRange(edit.insert), replace: toRange(edit.replace) }) : fallback;
+          // Block keywords (function, if, for, …) complete as whole blocks with their end.
+          const block = it.kind === 14 && !edit && typeof blockSnippet === 'function' ? blockSnippet(it.label, before) : null;
+          if (block) {
+            return {
+              label: it.label, kind: K.Snippet, detail: `${it.label} … end`, insertText: block,
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+              range, sortText: it.sortText, filterText: it.filterText, preselect: it.preselect,
+            };
+          }
           return {
             label: it.labelDetails ? { label: it.label, detail: it.labelDetails.detail, description: it.labelDetails.description } : it.label,
             kind: K[LSP_KIND[it.kind] || 'Text'] ?? K.Text,
@@ -212,6 +222,7 @@ async function renameSymbol(ed) {
 /** Called for every editor (also the split one). */
 function setupEditorFeatures(ed) {
   if (typeof setupInstanceLinks === 'function') setupInstanceLinks(ed);
+  if (typeof setupAutoEnd === 'function') setupAutoEnd(ed);
   ed.addAction({ id: 'bx.definition', label: 'Go to Definition', keybindings: [monaco.KeyCode.F12], contextMenuGroupId: 'navigation', contextMenuOrder: 1, run: () => gotoDefinition(ed) });
   ed.addAction({ id: 'bx.references', label: 'Find All References', keybindings: [monaco.KeyMod.Shift | monaco.KeyCode.F12], contextMenuGroupId: 'navigation', contextMenuOrder: 2, run: () => findReferences(ed) });
   ed.addAction({ id: 'bx.rename', label: 'Rename Symbol', keybindings: [monaco.KeyCode.F2], contextMenuGroupId: '1_modification', contextMenuOrder: 1, run: () => renameSymbol(ed) });

@@ -185,6 +185,11 @@
           <textarea id="chat-input" rows="3" placeholder="Tell Claude what to build…" spellcheck="false"></textarea>
           <div class="chat-bar">
             <span id="chat-mode"></span>
+            <select id="chat-speed" title="Fast and Balanced use Sonnet (quicker, about half the cost). Thorough uses Opus and thinks longer, for hard problems.">
+              <option value="fast">Fast</option>
+              <option value="balanced">Balanced</option>
+              <option value="thorough">Thorough</option>
+            </select>
             <label class="chat-review" title="Show Claude's script changes as a diff first and apply them only when you click Accept"><input type="checkbox" id="chat-review"> Review changes</label>
             <button type="button" id="chat-stop" class="hidden">Stop</button>
             <button type="submit" id="chat-send">Send</button>

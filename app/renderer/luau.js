@@ -102,6 +102,19 @@ window.setupLuau = function setupLuau(getTreeContext) {
       increaseIndentPattern: /^((?!(\-\-)).)*((\b(else|function|then|do|repeat)\b((?!\b(end|until)\b).)*)|(\{\s*))$/,
       decreaseIndentPattern: /^\s*((\b(elseif|else|end|until)\b)|(\})|(\)))/,
     },
+    // Enter after a block opener indents the next line; between an opener and end/until it
+    // puts the cursor on an indented line and the closer below.
+    onEnterRules: [
+      {
+        beforeText: /^\s*(?!--).*(\b(then|do|repeat|else)|\bfunction\b[^()]*\([^()]*\)(\s*:\s*[^=()]+)?)\s*$/,
+        afterText: /^\s*(end|until)\b/,
+        action: { indentAction: 2 /* IndentOutdent */ },
+      },
+      {
+        beforeText: /^\s*(?!--).*(\b(then|do|repeat|else)|\bfunction\b[^()]*\([^()]*\)(\s*:\s*[^=()]+)?)\s*$/,
+        action: { indentAction: 1 /* Indent */ },
+      },
+    ],
     folding: { markers: { start: /^\s*--\s*#?region\b/, end: /^\s*--\s*#?endregion\b/ } },
     wordPattern: /(-?\d*\.\d\w*)|([^\`\~\!\@\#\$\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)/g,
   });
@@ -322,7 +335,10 @@ window.setupLuau = function setupLuau(getTreeContext) {
         return { suggestions };
       }
 
-      KEYWORDS.forEach((k) => suggestions.push(item(k, K.Keyword, range)));
+      KEYWORDS.forEach((k) => {
+        const block = typeof blockSnippet === 'function' ? blockSnippet(k, before) : null;
+        suggestions.push(block ? item(k, K.Snippet, range, { insertText: block, insertTextRules: S, detail: `${k} … end` }) : item(k, K.Keyword, range));
+      });
       GLOBALS.forEach((g) => suggestions.push(item(g, K.Module, range)));
       BUILTINS.forEach((b) => suggestions.push(item(b, K.Function, range)));
       SNIPPETS.forEach(([label, body, doc]) => suggestions.push(item(label, K.Snippet, range, {

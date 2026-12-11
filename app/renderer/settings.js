@@ -20,6 +20,8 @@ const SETTING_DEFAULTS = {
   bracketColors: true,
   lineNumbers: true,
   autoSyncDelay: 350,
+  autoIndent: true,
+  autoEnd: true,
   lsp: true,
   selene: true,
   reviewClaude: false,
@@ -54,6 +56,7 @@ function editorOptions() {
     cursorSmoothCaretAnimation: S('smoothCaret') ? 'on' : 'off',
     bracketPairColorization: { enabled: !!S('bracketColors') },
     lineNumbers: S('lineNumbers') ? 'on' : 'off',
+    autoIndent: S('autoIndent') ? 'full' : 'keep',
   };
 }
 
@@ -199,6 +202,8 @@ function renderSettings() {
         ${setRow('Show whitespace', '', selectCtl('renderWhitespace', [['none', 'Never'], ['selection', 'In selection'], ['boundary', 'Between words'], ['all', 'Always']]))}
         ${setRow('Cursor', '', selectCtl('cursorStyle', [['line', 'Line'], ['block', 'Block'], ['underline', 'Underline'], ['line-thin', 'Thin line']]))}
         ${setRow('Smooth cursor', 'Animate the cursor when it moves.', toggleCtl('smoothCaret'))}
+        ${setRow('Auto indent', 'Indent the next line when you press Enter after <code>then</code>, <code>do</code>, <code>function()</code> or <code>{</code>, and move <code>end</code> back out.', toggleCtl('autoIndent'))}
+        ${setRow('Auto end', 'Add the matching <code>end</code> (or <code>until</code>) when you start a block and press Enter, and complete <code>if</code>, <code>for</code>, <code>while</code> and <code>function</code> as whole blocks.', toggleCtl('autoEnd'))}
       </div>
 
       <div class="set-section" id="set-studio"><h2>Studio sync</h2>

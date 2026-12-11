@@ -14,7 +14,7 @@ const os = require('os');
 
 const PORT = Number(process.env.BLOXCODE_PORT) || 34872;
 const KEY_FILE = process.env.BLOXCODE_KEY_FILE || path.join(process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support') : process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Bloxcode', 'agent-key.txt');
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 const INSTRUCTIONS = `You are a senior Roblox developer working inside the user's open Roblox Studio place through Bloxcode, an external code editor that is live-synced with Studio.
 
@@ -24,11 +24,18 @@ How changes work
 - Address instances by dotted path (ServerScriptService.Main) or by id (#42) from get_explorer. Paths are case-sensitive.
 
 Workflow
-1. Orient: get_status, then get_explorer (scripts_only for a code overview). Read the scripts that matter (read_scripts reads several at once) before changing anything. Use search_scripts to find where things are defined or used.
-2. Change: edit_script for focused changes (several edits in one call with "edits"), write_script for new or rewritten scripts, create_instance / create_tree for new objects (create_tree builds a whole GUI or model in one step), set_properties for parts and GUIs.
+1. Orient: get_status shows the place, the script open in Bloxcode, the cursor and the error counts in one call. When the user names a script or says "this", start there. Otherwise use search_scripts or get_explorer (scripts_only) to find the right scripts, and read only those (read_scripts reads several at once; start_line/end_line for long scripts).
+2. Change: edit_script for focused changes (several edits in one call with "edits"), write_script only for new or fully rewritten scripts, create_instance / create_tree for new objects (create_tree builds a whole GUI or model in one step), set_properties for parts and GUIs.
 3. Check: get_diagnostics shows Luau type errors without running the game. Fix them before you hand over.
-4. Test: start_playtest with seconds runs the game, stops it and returns the Output. While a test runs, run_code with where="server" or "client" inspects the live game. Read errors with get_output (errors_only) and fix them. If tools for play tests are unavailable, ask the user to press Play and tell you when they are done.
+4. Test only when the change affects how the game runs and a test can show it: start_playtest with seconds runs the game, stops it and returns the Output. While a test runs, run_code with where="server" or "client" inspects the live game. Read errors with get_output (errors_only) and fix them. If tools for play tests are unavailable, ask the user to press Play and tell you when they are done.
 5. Finish with a short summary: what you changed (paths), what to test, anything left open.
+
+Work efficiently
+- Each tool call and every line you read or write costs the user time and tokens. Do what the task needs and stop there.
+- Don't read a script again after you edited it; your edit is what is there now. Don't re-read what is still in this conversation.
+- Prefer edit_script with small old_text snippets over write_script. Don't paste code into the chat that you already wrote with a tool.
+- Combine work: several edits in one edit_script call, several scripts in one read_scripts call, a whole object tree in one create_tree call.
+- Keep messages short: no plans or recaps longer than a few lines.
 
 Roblox rules
 - Script = server (ServerScriptService), LocalScript = client (StarterPlayer.StarterPlayerScripts, StarterGui, StarterCharacterScripts), ModuleScript = shared code (ReplicatedStorage) or server-only code (ServerScriptService, ServerStorage).
@@ -47,7 +54,7 @@ const VALUE_FORMAT = 'Numbers, booleans and strings are passed as they are. Othe
 
 const TOOLS = [
   // ---------- overview ----------
-  { name: 'get_status', title: 'Status', description: 'Check that Bloxcode is connected to Roblox Studio, which place is open, whether the type checker and a play test are running, and the linked GitHub repo.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
+  { name: 'get_status', title: 'Status', description: 'Where you are, in one call: whether Studio is connected, the open place, the script open in Bloxcode with the cursor line, the other open tabs, error and warning counts, the play test and the type checker.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
   {
     name: 'get_explorer', title: 'Explorer',
     description: 'Show the Explorer tree (like Studio\'s Explorer) with class names and ids. Without a path it lists the services two levels deep. Use path and depth to look deeper, scripts_only for a code overview.',

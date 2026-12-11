@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.2.0",
+    "date": "2026-12-11",
+    "title": "Auto end and a faster Claude",
+    "intro": "Blocks close themselves while you type, and Claude answers faster with fewer tokens.",
+    "sections": [
+      [
+        "New",
+        [
+          "<b>Auto end:</b> press Enter after <code>function()</code>, <code>then</code>, <code>do</code> or <code>repeat</code> and Bloxcode adds the matching <code>end</code> (or <code>until</code>) below, also <code>end)</code> for <code>:Connect(function()</code>.",
+          "<b>Block suggestions:</b> picking <code>function</code>, <code>if</code>, <code>for</code>, <code>while</code> or <code>repeat</code> from the suggestions inserts the whole block. Tab jumps to the next spot to fill in.",
+          "<b>Auto indent:</b> the line after a block opener is indented for you, and <code>end</code>, <code>else</code> and <code>until</code> move back out.",
+          "Both can be turned off under Settings → Editor."
+        ]
+      ],
+      [
+        "Claude",
+        [
+          "<b>Speed picker</b> in the Claude panel: Fast and Balanced use Sonnet (quicker, about half the cost), Thorough uses Opus for hard problems. Balanced is the new default.",
+          "Claude works more efficiently: fewer tool calls, no re-reading of scripts it just edited, small edits instead of rewriting whole scripts, and play tests only when they help.",
+          "get_status now shows the open script, the cursor line and the error counts in one call.",
+          "With an API key, old tool results are cleared from long chats automatically."
+        ]
+      ]
+    ]
+  },
+  {
     "version": "2.1.0",
     "date": "2026-11-19",
     "title": "Remote map, templates and smarter code",

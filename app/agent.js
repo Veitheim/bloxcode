@@ -101,19 +101,29 @@ function createAgent({ studio, search, history, lsp, github, playtest, packages,
 
   const tools = {
     async get_status() {
+      // Short text instead of JSON: this is usually the first call of every chat.
       const place = studio.getPlace();
-      return {
-        connected: studio.isConnected(),
-        place: place ? place.name : null,
-        pluginVersion: studio.getPluginVersion() || null,
-        pluginUpToDate: studio.getPluginVersion() >= 3,
-        instances: studio.nodes.size,
-        scripts: studio.scriptIds().length,
-        typeChecker: lsp.getState().state,
-        playtest: playtest.info(),
-        github: (github.state().link || {}).url || null,
-        hint: studio.isConnected() ? 'Ready.' : 'Not connected: ask the user to turn on Code Mode in the Bloxcode plugin in Roblox Studio.',
-      };
+      if (!studio.isConnected()) return { text: 'Studio is not connected. Ask the user to open Roblox Studio and turn on Code Mode in the Bloxcode plugin.' };
+      const plugin = studio.getPluginVersion() || 0;
+      const lines = [`Place: ${place ? place.name : '?'} · ${studio.nodes.size} instances · ${studio.scriptIds().length} scripts`];
+      if (plugin < 4) lines.push(`Studio plugin v${plugin || '?'} is old: ask the user to restart Roblox Studio to update it.`);
+      const ed = await editorState().catch(() => null);
+      if (ed && ed.active) {
+        lines.push(`Open in Bloxcode: ${ed.active.path} (line ${ed.active.line})${ed.active.selection ? ', with selected text (get_editor_state shows it)' : ''}`);
+        const others = (ed.tabs || []).filter((t) => t !== ed.active.path);
+        if (others.length) lines.push(`Other tabs: ${others.slice(0, 8).join(', ')}${others.length > 8 ? ', …' : ''}`);
+      } else lines.push('No script is open in Bloxcode.');
+      const st = lsp.getState();
+      if (st.state === 'ready') {
+        let errors = 0, warnings = 0;
+        for (const d of lsp.allDiagnostics()) for (const i of d.items) { if (i.severity === 1) errors++; else if (i.severity === 2) warnings++; }
+        lines.push(`Problems: ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}${errors ? ' (get_diagnostics lists them)' : ''}`);
+      } else lines.push(`Type checker: ${st.state}`);
+      const pt = playtest.info();
+      if (pt && pt.running) lines.push(`Play test running (${pt.server && pt.client ? 'server and client' : pt.server ? 'server' : 'client'})`);
+      const gh = (github.state().link || {}).url;
+      if (gh) lines.push(`GitHub: ${gh}`);
+      return { text: lines.join('\n') };
     },
 
     async get_explorer(a) { return { text: explorer(a || {}) }; },

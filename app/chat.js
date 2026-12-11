@@ -16,8 +16,14 @@ const { TOOLS, INSTRUCTIONS, resultText } = require(app.isPackaged
 const isWin = process.platform === 'win32';
 const isMac = process.platform === 'darwin';
 
-const API_MODEL = 'claude-opus-5-5';
-const API_BETAS = ['server-side-fallback-2026-07-01', 'thinking-display-updates-2026-08-18'];
+// Speed presets: the model (API id and Claude Code alias) and how hard Claude thinks.
+const SPEEDS = {
+  fast: { label: 'Fast', api: 'claude-sonnet-5-5', code: 'sonnet', effort: 'low' },
+  balanced: { label: 'Balanced', api: 'claude-sonnet-5-5', code: 'sonnet', effort: 'medium' },
+  thorough: { label: 'Thorough', api: 'claude-opus-5-5', code: 'opus', effort: 'high' },
+};
+const MODEL_NAMES = { 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-opus-5-5': 'Opus 5.5' };
+const API_BETAS = ['server-side-fallback-2026-07-01', 'thinking-display-updates-2026-08-18', 'context-management-2025-06-27'];
 
 const CHAT_PROMPT = `${INSTRUCTIONS}
 - You are chatting with the user inside Bloxcode's Claude panel, a narrow sidebar. Keep replies short and use the user's language.
@@ -30,7 +36,7 @@ function createChat({ agent, mcpServerConfig, userData, emit }) {
   const settingsFile = path.join(dir, 'settings.json');
 
   // ---------- settings ----------
-  let settings = { mode: null, apiKey: null };
+  let settings = { mode: null, apiKey: null, speed: 'balanced' };
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile, 'utf8')) }; } catch (_) {}
   function saveSettings() { fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2)); }
 
@@ -143,13 +149,23 @@ function createChat({ agent, mcpServerConfig, userData, emit }) {
   let apiMessages = []; // API mode history
   let codeSessionId = null; // Claude Code mode: session to resume
 
+  function speed() { return SPEEDS[settings.speed] || SPEEDS.balanced; }
+  function setSpeed(name) {
+    if (!SPEEDS[name]) throw new Error('Unknown speed.');
+    settings.speed = name;
+    saveSettings();
+    emitState();
+    return state();
+  }
+
   function state() {
     return {
       mode: settings.mode,
       hasKey: !!settings.apiKey,
       claudeCode,
       busy,
-      model: settings.mode === 'api' ? API_MODEL : null,
+      model: settings.mode === 'api' ? MODEL_NAMES[speed().api] : null,
+      speed: SPEEDS[settings.speed] ? settings.speed : 'balanced',
     };
   }
   function emitState() { emit({ type: 'state', state: state() }); }
@@ -228,14 +244,17 @@ function createChat({ agent, mcpServerConfig, userData, emit }) {
     let jsonRetries = 0;
 
     while (!stopped) {
+      const sp = speed();
       const stream = client.beta.messages.stream({
-        model: API_MODEL,
+        model: sp.api,
         max_tokens: 64000,
         system: CHAT_PROMPT,
         tools,
         messages: apiMessages,
         thinking: { type: 'adaptive', display: 'updates' },
-        output_config: { effort: 'high' },
+        output_config: { effort: sp.effort },
+        // Old tool results (scripts already read, explorer dumps) are cleared once the chat gets long.
+        context_management: { edits: [{ type: 'clear_tool_uses_20250919' }] },
         cache_control: { type: 'ephemeral' },
         betas: API_BETAS,
         fallbacks: 'default',
@@ -314,6 +333,7 @@ function createChat({ agent, mcpServerConfig, userData, emit }) {
       '--allowedTools', 'mcp__bloxcode__*',
       '--permission-mode', 'dontAsk',
       '--append-system-prompt-file', promptFile,
+      '--model', speed().code, '--effort', speed().effort,
       ...(codeSessionId ? ['--resume', codeSessionId] : []),
     ];
     const useShell = /\.(cmd|bat)$/i.test(claudeCode.path);
@@ -412,7 +432,7 @@ function createChat({ agent, mcpServerConfig, userData, emit }) {
     return String(err && err.message || err);
   }
 
-  return { state, detectClaudeCode, openInstallTerminal, setMode, setApiKey, clearApiKey, send, stop, reset };
+  return { state, setSpeed, detectClaudeCode, openInstallTerminal, setMode, setApiKey, clearApiKey, send, stop, reset };
 }
 
 module.exports = { createChat };

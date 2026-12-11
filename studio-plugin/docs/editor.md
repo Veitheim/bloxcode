@@ -43,6 +43,14 @@ You can also switch themes from the command palette: <kbd>Ctrl</kbd> + <kbd>Shif
 
 Settings are saved on your computer. **About → Reset settings** brings back the defaults.
 
+## Auto end and indent
+
+Press **Enter** after a line that opens a block, like `local function spawnCoin()`, `if coins > 10 then`, `for i = 1, 5 do` or `part.Touched:Connect(function(hit)`, and Bloxcode indents the next line and adds the matching `end` (or `end)`, or `until` after `repeat`) below it.
+
+Picking `function`, `if`, `for`, `while` or `repeat` from the suggestions inserts the whole block. Fill in the first spot, then press **Tab** to jump to the next one.
+
+Turn both off under **Settings → Editor → Auto end** and **Auto indent**.
+
 ## Color previews
 
 Next to `Color3.fromRGB(…)`, `Color3.new(…)`, `Color3.fromHex(…)` and `Color3.fromHSV(…)` you see a small swatch with the color. Click it to pick a new color; Bloxcode keeps the format you used.

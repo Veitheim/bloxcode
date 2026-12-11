@@ -562,6 +562,7 @@ handle('claude:connect', () => {
 handle('chat:state', () => chat.state());
 handle('chat:detect', () => chat.detectClaudeCode());
 handle('chat:setMode', (mode) => chat.setMode(mode));
+handle('chat:setSpeed', (speed) => chat.setSpeed(speed));
 handle('chat:saveKey', (key) => chat.setApiKey(key));
 handle('chat:clearKey', () => chat.clearApiKey());
 handle('chat:send', (text) => chat.send(text));

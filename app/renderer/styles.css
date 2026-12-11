@@ -510,6 +510,7 @@ body.theme-light #statusbar:not(.connected) .sb-item.clickable:hover { backgroun
 #chat-mode { flex: 1; font-size: 11px; color: var(--fg-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-review { font-size: 11px; color: var(--fg-dim); display: flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
 .chat-review input { accent-color: var(--accent); margin: 0; }
+#chat-speed { font-size: 11px; color: var(--fg-dim); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 2px; cursor: pointer; }
 #chat-send, #chat-stop { padding: 4px 12px; border-radius: 4px; background: var(--accent); color: var(--accent-fg); }
 #chat-send:disabled { opacity: .45; cursor: default; }
 #chat-stop { background: #5a1d1d; color: #fff; }

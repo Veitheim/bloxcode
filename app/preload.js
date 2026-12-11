@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('bridge', {
     state: () => ipcRenderer.invoke('chat:state'),
     detect: () => ipcRenderer.invoke('chat:detect'),
     setMode: (mode) => ipcRenderer.invoke('chat:setMode', mode),
+    setSpeed: (speed) => ipcRenderer.invoke('chat:setSpeed', speed),
     saveKey: (key) => ipcRenderer.invoke('chat:saveKey', key),
     clearKey: () => ipcRenderer.invoke('chat:clearKey'),
     send: (text) => ipcRenderer.invoke('chat:send', text),

@@ -119,7 +119,7 @@ export default function Home() {
               <span className={styles.brandName}>Bloxcode</span>
             </div>
             <Link className={styles.badge} to="/changelog">
-              <span className={styles.badgeNew}>New</span> Bloxcode 2.1: remote map, templates & more · See what's new <span aria-hidden="true">→</span>
+              <span className={styles.badgeNew}>New</span> Bloxcode 2.2: auto end & a faster Claude · See what's new <span aria-hidden="true">→</span>
             </Link>
             <h1 className={styles.title}>
               Write Roblox code
