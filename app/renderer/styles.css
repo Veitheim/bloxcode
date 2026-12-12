@@ -322,7 +322,7 @@ body.mac .tb-logo { display: none; }
 body.theme-light #statusbar:not(.connected) .sb-item.clickable:hover { background: #0000000f; }
 .sb-item svg { width: 13px; height: 13px; }
 .sb-item:empty { display: none; }
-.sb-item.update { background: #8957e5; color: #fff; }
+.sb-item.update { background: var(--accent); color: #fff; }
 .sb-item.agent.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--purple); margin-right: 2px; animation: agentPulse 1s ease-in-out infinite; }
 .sb-item.playtest-on { background: #da3633; color: #fff; }
 @keyframes agentPulse { 50% { opacity: .25; } }
@@ -381,7 +381,7 @@ body.theme-light #statusbar:not(.connected) .sb-item.clickable:hover { backgroun
 .pkg-section-title:empty, .pkg-section-title.hidden { display: none; }
 .pkg { display: flex; gap: 10px; padding: 8px 12px 8px 20px; cursor: default; position: relative; }
 .pkg:hover { background: var(--hover); }
-.pkg-icon { width: 34px; height: 34px; flex: none; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(135deg, #2f7cf6, #7a5cff); }
+.pkg-icon { width: 34px; height: 34px; flex: none; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(135deg, #e5484d, #b0122a); }
 .pkg-body { flex: 1; min-width: 0; }
 .pkg-title { display: flex; align-items: baseline; gap: 6px; }
 .pkg-name { color: var(--fg); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

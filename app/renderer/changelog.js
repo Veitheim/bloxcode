@@ -3,6 +3,18 @@
 
 const CHANGELOG = [
   {
+    version: '2.3.1',
+    date: '2026-12-12',
+    title: 'Red everywhere',
+    intro: 'The last places with the old colors now match the new look.',
+    sections: [
+      ['Fixed', [
+        'The update window at startup now uses the new red and graphite colors.',
+        'The floating play test window, the update notice in the status bar and the package icons match the new look.',
+      ]],
+    ],
+  },
+  {
     version: '2.3.0',
     date: '2026-12-11',
     title: 'A new look in red',
