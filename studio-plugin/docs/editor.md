@@ -14,6 +14,7 @@ Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd> or the gear at the bottom left
 | Theme | Type |
 | --- | --- |
 | Bloxcode Graphite | dark, red accents (default) |
+| Bloxcode Graphite 2.0 | dark, red accents, code colors like Gemini |
 | Bloxcode Night | dark |
 | Bloxcode Day | light |
 | Dark+ | dark, like VS Code |

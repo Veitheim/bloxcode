@@ -42,7 +42,7 @@ const MONTAGE = [
   [
     ["bolt", "Remote map", "Every RemoteEvent and who fires it, with warnings for unchecked data."],
     ["grid", "Templates", "Shop, saving, checkpoints and rounds, ready to go."],
-    ["sparkle", "12 themes", "Any accent color, your fonts, or import a VS Code theme."],
+    ["sparkle", "13 themes", "Any accent color, your fonts, or import a VS Code theme."],
     ["split", "Split editor", "Two scripts side by side."],
     ["command", "Command palette", "Every action, one shortcut away."],
     ["tag", "Tags & attributes", "Every tag and attribute in your place, in one list."],
@@ -248,7 +248,7 @@ function Montage() {
       ))}
       <div className={styles.stats}>
         <div><b>38</b><span>tools for Claude</span></div>
-        <div><b>12</b><span>color themes</span></div>
+        <div><b>13</b><span>color themes</span></div>
         <div><b>1 click</b><span>play tests and GitHub</span></div>
         <div><b>0 €</b><span>free and open source</span></div>
       </div>

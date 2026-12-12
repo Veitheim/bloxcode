@@ -121,7 +121,7 @@ The website is built with [Moonwave](https://eryn.io/moonwave/) and hosted on Cl
 - **Luau type checking** with [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp): errors while you type, hover docs, Go to Definition, Find References and Rename across scripts.
 - **Play tests from Bloxcode** (Play, Run, Stop) with a **test mode** window, an **Output** panel with clickable errors and a **Problems** panel.
 - **Search & Replace** in all scripts, a **command palette**, a **split editor** and **script history** with diff and restore.
-- **12 themes** (Bloxcode Graphite, Night and Day, Dark+, Roblox Studio Dark, Dracula, …), any accent color, fonts, and VS Code theme import.
+- **13 themes** (Bloxcode Graphite and Graphite 2.0, Night and Day, Dark+, Roblox Studio Dark, Dracula, …), any accent color, fonts, and VS Code theme import.
 - **Wally packages** with one click, dependencies included.
 - **GitHub:** create a repository and publish your scripts with one click (Rojo-compatible layout).
 - **Code with Claude:** chat with Claude in Bloxcode or use Claude Desktop. 34 MCP tools, resources and prompts: Claude reads your game, writes code, builds GUIs, runs play tests, checks types and fixes its own errors. Optional review of every change. See [Code with Claude](https://bloxcode-docs.seidl.workers.dev/docs/claude).

@@ -12,6 +12,11 @@ const THEMES = [
     t: { keyword: 'C792EA', constant: 'F78C6C', builtin: '89DDFF', global: 'FFCB6B', type: 'FFCB6B', function: '82AAFF', identifier: 'D4D4D4', string: 'C3E88D', escape: '89DDFF', interp: '89DDFF', number: 'F78C6C', comment: '5F6368', operator: '89DDFF' },
   },
   {
+    id: 'graphite-2', name: 'Bloxcode Graphite 2.0', type: 'dark', base: 'vs-dark', subtleStatus: true,
+    ui: { bg: '#101010', editor: '#151515', side: '#101010', border: '#232323', fg: '#e3e3e3', fgDim: '#8a8a8a', fgFaint: '#5c5c5c', fgStrong: '#ffffff', accent: '#e5484d', cursor: '#ffffff', hover: '#1c1c1c', select: '#2a1a1b', widget: '#1a1a1a', widgetBorder: '#2e2e2e', input: '#121212', inputBorder: '#2a2a2a', statusOn: '#e5484d', lineHighlight: '#ffffff08', lineNumber: '#4a4a4a', code: '#81c995', link: '#8ab4f8' },
+    t: { keyword: 'C58AF9', constant: 'FCAD70', builtin: '78D9EC', global: 'FDD663', type: 'FDD663', function: '8AB4F8', identifier: 'E3E3E3', string: '81C995', escape: 'F28B82', interp: 'F28B82', number: 'FCAD70', comment: '9AA0A6', operator: 'E3E3E3' },
+  },
+  {
     id: 'bloxcode-night', name: 'Bloxcode Night', type: 'dark', base: 'vs-dark',
     ui: { bg: '#0d0f1a', editor: '#11131f', side: '#0b0d17', border: '#1d2133', fg: '#c8cfe3', fgDim: '#8b93ad', fgFaint: '#5b627c', fgStrong: '#f2f4fb', accent: '#7c6cff', hover: '#181c2c', select: '#222740', widget: '#151827', widgetBorder: '#2a2f47', input: '#0f1220', inputBorder: '#262b42', statusOn: '#5b4be0', lineHighlight: '#ffffff08', lineNumber: '#454c66', code: '#9ece6a', link: '#7dcfff' },
     t: { keyword: 'C4A1FF', constant: 'FF9E64', builtin: '7DCFFF', global: '2AC3DE', type: '2AC3DE', function: '82AAFF', identifier: 'D6DEEB', string: '9ECE6A', escape: 'BB9AF7', interp: '89DDFF', number: 'FF9E64', comment: '5C6687', operator: '89DDFF' },

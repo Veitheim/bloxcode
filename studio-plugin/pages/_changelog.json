@@ -1,5 +1,20 @@
 [
   {
+    "version": "2.3.2",
+    "date": "2026-12-12",
+    "title": "Bloxcode Graphite 2.0",
+    "intro": "A second Graphite theme with brighter code colors.",
+    "sections": [
+      [
+        "New",
+        [
+          "<b>Bloxcode Graphite 2.0:</b> the same near-black look with red accents, with code colors in the style of Gemini: purple keywords, blue functions, green strings, yellow Roblox globals and gray comments.",
+          "Pick it under Settings → Appearance. Graphite stays the default."
+        ]
+      ]
+    ]
+  },
+  {
     "version": "2.3.1",
     "date": "2026-12-12",
     "title": "Red everywhere",
